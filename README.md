@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Studio
 
-## Getting Started
+Your own AI image and video studio: customers buy credits and generate, the
+owner account generates without credits and has an admin panel.
 
-First, run the development server:
+Brand name is a placeholder ("Bluehour"). Change it in `lib/config.ts`.
+
+## Status
+
+- **Built and type-checked:** accounts, sessions, credit ledger with refunds,
+  generation pipeline (six tools), image upload, Stripe credit packs and
+  webhook, owner mode, admin API, demo mode, design tokens, nav and footer.
+- **Not built yet:** the screens (landing, studio, gallery, pricing, account,
+  admin, login/signup, legal). See `docs/HANDOFF.md`.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+No keys needed: it starts in demo mode with a local JSON database in `.data/`
+and placeholder art instead of real model output. Locally, the first account
+you create is the owner.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Go live
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Copy `.env.example` to `.env.local` (or set the same variables on your host).
 
-## Learn More
+| Variable | What it turns on |
+| --- | --- |
+| `AUTH_SECRET`, `MONGODB_URI`, `OWNER_KEY` | Required in production |
+| `FAL_KEY` | Real image and video generation (pay per use) |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Selling credit packs |
 
-To learn more about Next.js, take a look at the following resources:
+## Where things are
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| File | What to change there |
+| --- | --- |
+| `lib/config.ts` | Brand name, credit packs, prices, sign-up bonus |
+| `lib/catalog.ts` | Tools, models, credit price of each generation |
+| `lib/catalog.server.ts` | Provider endpoint IDs and request mapping |
+| `lib/providers.ts` | The model provider (fal.ai today, pluggable) |
+| `lib/policy.ts` | Prompt rules checked before any money is spent |
+| `app/api/**` | All server routes |
+| `app/globals.css` | Design tokens and component styles |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Pricing rule
 
-## Deploy on Vercel
+One credit covers about $0.01 of provider cost. Packs in `lib/config.ts` sell
+credits for $0.017 to $0.025 each. The gap is your margin, and it is what pays
+for the owner account's own usage.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Before you sell to the public
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Add email verification and password reset (needs an email service).
+- Have a lawyer review the terms, privacy and acceptable-use pages.
+- Copy finished outputs to your own storage (provider links may not last).
+- Check model endpoint IDs in `lib/catalog.server.ts`; providers rename models.
