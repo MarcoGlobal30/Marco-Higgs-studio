@@ -85,67 +85,67 @@ function AccountInner() {
   const owner = user.role === "owner";
 
   return (
-    <div className="wrap py-6 sm:py-10 max-w-3xl mx-0">
-      <h1 className="display text-5xl mb-6">Account</h1>
-      {purchased ? (
-        <p className="notice mb-6" role="status">
-          Thanks for your purchase. Your credits appear here as soon as the payment is confirmed.
-        </p>
-      ) : null}
+    <div className="wrap py-6 sm:py-10">
+      <div className="max-w-3xl">
+        <h1 className="display text-5xl mb-6">Account</h1>
+        {purchased ? (
+          <p className="notice mb-6" role="status">
+            Thanks for your purchase. Your credits appear here as soon as the payment is confirmed.
+          </p>
+        ) : null}
 
-      <table className="sheet mb-10">
-        <tbody>
-          <tr>
-            <th scope="row" className="!border-line !pb-[0.875rem] !pt-[0.875rem] w-28">
-              Name
-            </th>
-            <td>{user.name}</td>
-          </tr>
-          <tr>
-            <th scope="row" className="!border-line !pb-[0.875rem] !pt-[0.875rem]">
-              Email
-            </th>
-            <td className="break-all">
-              {user.email}
-            </td>
-          </tr>
-          <tr>
-            <th scope="row" className="!border-line !pb-[0.875rem] !pt-[0.875rem]">
-              Balance
-            </th>
-            <td className="num">
-              {owner ? "Owner: unlimited, no credits used" : `${formatCredits(user.credits)} credits`}
-            </td>
-          </tr>
-        </tbody>
-      </table>
+        <table className="sheet mb-10">
+          <tbody>
+            <tr>
+              <th scope="row" className="!border-line !pb-[0.875rem] !pt-[0.875rem] w-28">
+                Name
+              </th>
+              <td>{user.name}</td>
+            </tr>
+            <tr>
+              <th scope="row" className="!border-line !pb-[0.875rem] !pt-[0.875rem]">
+                Email
+              </th>
+              <td className="break-all">{user.email}</td>
+            </tr>
+            <tr>
+              <th scope="row" className="!border-line !pb-[0.875rem] !pt-[0.875rem]">
+                Balance
+              </th>
+              <td className="num">
+                {owner ? "Owner: unlimited, no credits used" : `${formatCredits(user.credits)} credits`}
+              </td>
+            </tr>
+          </tbody>
+        </table>
 
-      <div className="flex flex-wrap gap-3 mb-14">
-        {owner ? (
-          <Link href="/admin" className="btn btn-primary">
-            Open admin
+        <div className="flex flex-wrap gap-3 mb-14">
+          {owner ? (
+            <Link href="/admin" className="btn btn-primary">
+              Open admin
+            </Link>
+          ) : (
+            <Link href="/pricing" className="btn btn-primary">
+              Buy credits
+            </Link>
+          )}
+          <Link href="/gallery" className="btn">
+            Your gallery
           </Link>
-        ) : (
-          <Link href="/pricing" className="btn btn-primary">
-            Buy credits
-          </Link>
+          <button type="button" className="btn btn-quiet" onClick={logout} disabled={leaving}>
+            {leaving ? "Logging out…" : "Log out"}
+          </button>
+        </div>
+
+        {owner ? null : (
+          <section aria-labelledby="owner-h" className="border-t border-line pt-8">
+            <h2 id="owner-h" className="font-semibold text-lg mb-3">
+              Site owner
+            </h2>
+            <OwnerKeyForm />
+          </section>
         )}
-        <Link href="/gallery" className="btn">
-          Your gallery
-        </Link>
-        <button type="button" className="btn btn-quiet" onClick={logout} disabled={leaving}>
-          {leaving ? "Logging out…" : "Log out"}
-        </button>
       </div>
-
-      {owner ? null : (
-        <section aria-labelledby="owner-h" className="border-t border-line pt-8">
-          <h2 id="owner-h" className="font-semibold text-lg mb-3">
-            Site owner
-          </h2>
-          <OwnerKeyForm />
-        </section>
-      )}
     </div>
   );
 }

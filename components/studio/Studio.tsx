@@ -324,7 +324,7 @@ function StudioInner() {
           </p>
         ) : null}
 
-        <div className="sticky bottom-0 -mx-4 px-4 py-3 bg-cyc border-t border-line lg:static lg:m-0 lg:p-0 lg:border-0">
+        <div className="sticky bottom-0 -mx-[clamp(1rem,4vw,2.5rem)] px-[clamp(1rem,4vw,2.5rem)] py-3 bg-cyc border-t border-line lg:static lg:m-0 lg:p-0 lg:border-0">
           <button type="submit" className="btn btn-primary w-full" disabled={!ready}>
             {submitting ? "Sending…" : owner ? "Generate" : `Generate, ${credits(cost)}`}
           </button>

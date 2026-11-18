@@ -43,71 +43,73 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const other = `${signup ? "/login" : "/signup"}${search.get("next") ? `?next=${encodeURIComponent(next)}` : ""}`;
 
   return (
-    <div className="wrap py-8 sm:py-14 max-w-md mx-0">
-      <h1 className="display text-[clamp(3rem,12vw,4.5rem)] mb-3">{signup ? "Create an account" : "Log in"}</h1>
-      <p className="lede mb-8">
-        {signup
-          ? `Start with ${billing.signupBonus} free credits. No card needed.`
-          : "Welcome back. Pick up where you left off."}
-      </p>
-      <form onSubmit={submit} className="flex flex-col gap-4" noValidate={false}>
-        {signup ? (
+    <div className="wrap py-8 sm:py-14">
+      <div className="max-w-md">
+        <h1 className="display text-[clamp(3rem,12vw,4.5rem)] mb-3">{signup ? "Create an account" : "Log in"}</h1>
+        <p className="lede mb-8">
+          {signup
+            ? `Start with ${billing.signupBonus} free credits. No card needed.`
+            : "Welcome back. Pick up where you left off."}
+        </p>
+        <form onSubmit={submit} className="flex flex-col gap-4" noValidate={false}>
+          {signup ? (
+            <div>
+              <label htmlFor="name" className="label">
+                Name
+              </label>
+              <input id="name" name="name" className="field" autoComplete="name" required maxLength={60} />
+            </div>
+          ) : null}
           <div>
-            <label htmlFor="name" className="label">
-              Name
+            <label htmlFor="email" className="label">
+              Email
             </label>
-            <input id="name" name="name" className="field" autoComplete="name" required maxLength={60} />
+            <input id="email" name="email" type="email" className="field" autoComplete="email" required />
           </div>
-        ) : null}
-        <div>
-          <label htmlFor="email" className="label">
-            Email
-          </label>
-          <input id="email" name="email" type="email" className="field" autoComplete="email" required />
-        </div>
-        <div>
-          <label htmlFor="password" className="label">
-            Password
-          </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            className="field"
-            autoComplete={signup ? "new-password" : "current-password"}
-            minLength={signup ? 8 : undefined}
-            required
-          />
-          {signup ? <p className="hint mt-1">At least 8 characters.</p> : null}
-        </div>
-        {error ? (
-          <p className="notice notice-error" role="alert">
-            {error}
-          </p>
-        ) : null}
-        <button type="submit" className="btn btn-primary" disabled={busy}>
-          {busy ? "One moment…" : signup ? "Create account" : "Log in"}
-        </button>
-        {signup ? (
-          <p className="hint">
-            By creating an account you agree to the{" "}
-            <Link href="/legal/terms" className="link">
-              terms
-            </Link>{" "}
-            and{" "}
-            <Link href="/legal/acceptable-use" className="link">
-              acceptable use policy
-            </Link>
-            .
-          </p>
-        ) : null}
-      </form>
-      <p className="mt-8">
-        {signup ? "Already have an account? " : "New here? "}
-        <Link href={other} className="link">
-          {signup ? "Log in" : "Create an account"}
-        </Link>
-      </p>
+          <div>
+            <label htmlFor="password" className="label">
+              Password
+            </label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              className="field"
+              autoComplete={signup ? "new-password" : "current-password"}
+              minLength={signup ? 8 : undefined}
+              required
+            />
+            {signup ? <p className="hint mt-1">At least 8 characters.</p> : null}
+          </div>
+          {error ? (
+            <p className="notice notice-error" role="alert">
+              {error}
+            </p>
+          ) : null}
+          <button type="submit" className="btn btn-primary" disabled={busy}>
+            {busy ? "One moment…" : signup ? "Create account" : "Log in"}
+          </button>
+          {signup ? (
+            <p className="hint">
+              By creating an account you agree to the{" "}
+              <Link href="/legal/terms" className="link">
+                terms
+              </Link>{" "}
+              and{" "}
+              <Link href="/legal/acceptable-use" className="link">
+                acceptable use policy
+              </Link>
+              .
+            </p>
+          ) : null}
+        </form>
+        <p className="mt-8">
+          {signup ? "Already have an account? " : "New here? "}
+          <Link href={other} className="link">
+            {signup ? "Log in" : "Create an account"}
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }
