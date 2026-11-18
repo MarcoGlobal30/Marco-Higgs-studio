@@ -1,69 +1,126 @@
-import Image from "next/image";
+import Link from "next/link";
+import { PacksTable } from "@/components/PacksTable";
+import { PromptBox } from "@/components/PromptBox";
+import { priceFrom, tools } from "@/lib/catalog";
+import { billing, brand } from "@/lib/config";
+
+// Sample frames come from the demo art route until there is real work to show.
+const samples = [
+  { seed: "harbour", ar: "3:4" },
+  { seed: "ridge", ar: "16:9" },
+  { seed: "dune", ar: "1:1" },
+  { seed: "lake", ar: "3:4" },
+  { seed: "valley", ar: "16:9" },
+];
+
+const faq = [
+  {
+    q: "What is a credit?",
+    a: "Credits pay for generations. Each tool shows its price before you run it, and a failed generation gives the credits back automatically.",
+  },
+  {
+    q: "Is there a subscription?",
+    a: "No. You buy a pack when you need one, and the credits don't expire.",
+  },
+  {
+    q: "Who owns what I make?",
+    a: "You do, within the limits of the terms and the acceptable-use rules. Don't upload images you don't have the right to use.",
+  },
+  {
+    q: "Can I start from my own photo?",
+    a: "Yes. Upload a still to animate it, edit it with words, upscale it or cut out the background.",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <>
+      <section className="wrap pt-10 pb-12 sm:pt-16">
+        <h1 className="display text-[clamp(3.25rem,13vw,8.5rem)]">
+          {brand.headline.map((line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          ))}
+        </h1>
+        <p className="lede mt-5 mb-8">{brand.description}</p>
+        <PromptBox />
+      </section>
+
+      <section aria-label="Sample frames" className="wrap">
+        <div className="flex gap-3 overflow-x-auto pb-2 snap-x">
+          {samples.map((s) => (
+            <div
+              key={s.seed}
+              className="frame flex-none h-48 sm:h-64 snap-start"
+              style={{ aspectRatio: s.ar.replace(":", " / ") }}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/api/demo-art?seed=${s.seed}&ar=${encodeURIComponent(s.ar)}`} alt="" loading="lazy" />
+            </div>
+          ))}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+        <p className="hint mt-2">Sample frames. Replace these with your own best work.</p>
+      </section>
+
+      <section className="wrap mt-20" aria-labelledby="tools-h">
+        <h2 id="tools-h" className="display text-5xl sm:text-6xl mb-6">
+          Tools
+        </h2>
+        <table className="sheet sheet-stack">
+          <thead>
+            <tr>
+              <th scope="col">Tool</th>
+              <th scope="col">You give</th>
+              <th scope="col">You get</th>
+              <th scope="col">Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            {tools.map((t) => (
+              <tr key={t.id}>
+                <td>
+                  <Link href={`/studio?tool=${t.id}`} className="font-semibold hover:underline">
+                    {t.name}
+                  </Link>
+                </td>
+                <td data-label="You give">{t.gives}</td>
+                <td data-label="You get">{t.gets}</td>
+                <td className="num whitespace-nowrap" data-label="Price">
+                  from {priceFrom(t)} credits
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section className="wrap mt-20" aria-labelledby="packs-h">
+        <h2 id="packs-h" className="display text-5xl sm:text-6xl mb-2">
+          Credits
+        </h2>
+        <p className="lede mb-6">
+          Buy once, use whenever. New accounts start with {billing.signupBonus} free credits.
+        </p>
+        <PacksTable />
+        <Link href="/pricing" className="btn mt-6">
+          See pricing
+        </Link>
+      </section>
+
+      <section className="wrap mt-20" aria-labelledby="faq-h">
+        <h2 id="faq-h" className="display text-5xl sm:text-6xl mb-6">
+          Questions
+        </h2>
+        <dl className="max-w-2xl divide-y divide-line border-y border-line">
+          {faq.map((f) => (
+            <div key={f.q} className="py-5">
+              <dt className="font-semibold">{f.q}</dt>
+              <dd className="text-soft mt-1">{f.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </>
   );
 }
