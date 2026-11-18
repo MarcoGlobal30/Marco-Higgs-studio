@@ -10,8 +10,8 @@ Brand name is a placeholder ("Bluehour"). Change it in `lib/config.ts`.
 - **Built and type-checked:** accounts, sessions, credit ledger with refunds,
   generation pipeline (six tools), image upload, Stripe credit packs and
   webhook, owner mode, admin API, demo mode, design tokens, nav and footer.
-- **Not built yet:** the screens (landing, studio, gallery, pricing, account,
-  admin, login/signup, legal). See `docs/HANDOFF.md`.
+- **Screens built:** landing, studio, gallery, pricing, login/signup,
+  account, admin, legal drafts. Known gaps are in `docs/HANDOFF.md`.
 
 ## Run it
 

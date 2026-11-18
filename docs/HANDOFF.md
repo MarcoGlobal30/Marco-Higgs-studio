@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 12 Nov 2026
+Last updated: 18 Nov 2026
 
 ## Built (compiles, production build passes)
 
@@ -36,10 +36,25 @@ API routes (all under `app/api/`):
 Tools wired: text to image, text to video, image to video, edit image,
 upscale, remove background. Camera-move presets for the video tools.
 
-## Not built: the screens
+## Screens (built 18 Nov 2026, branch `screens`)
 
-`app/page.tsx` is still the starter page. Build these as static pages with
-client components (see the rules in `CLAUDE.md`):
+All eight below are built, type-check, build, and were checked at 390 px
+phone width in demo mode. Shared pieces: `components/Gate.tsx` (login and
+owner gate), `components/Media.tsx` (image/video/demo output),
+`components/PacksTable.tsx`. Touch targets are 44 px on coarse pointers
+(`globals.css`).
+
+Known gaps:
+
+- `components/session.tsx` has one pre-existing lint error
+  (`react-hooks/set-state-in-effect`); harmless, not fixed.
+- Gallery filters image/video on the client, so a filtered view can look
+  short until "Load more" is pressed. Add a `kind` filter to
+  `GET /api/generations` if that matters.
+- Admin totals don't refresh after a grant until "Refresh" is pressed.
+- Legal pages are drafts with [bracketed] decisions for a lawyer.
+
+Original brief for each screen:
 
 1. **Landing `/`**: headline from `brand.headline` in the `.display` style, a
    prompt box that sends people to `/studio?tool=...&prompt=...` (or to
