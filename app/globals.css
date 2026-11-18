@@ -345,6 +345,14 @@ body {
   }
 }
 
+@media (pointer: coarse) {
+  /* 44 px touch targets on phones and tablets. */
+  .btn-small,
+  .chip {
+    min-height: 2.75rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
