@@ -360,7 +360,7 @@ function StudioInner() {
                 : ""}
             </span>
           </div>
-          <div className="monitor-stage">
+          <div className={`monitor-stage ${firstOut ? "monitor-stage-filled" : ""}`}>
             {firstOut ? (
               <div className={`grid gap-1 w-full ${selected!.outputs.length > 1 ? "grid-cols-2" : ""}`}>
                 {selected!.outputs.map((o, i) => (
@@ -405,13 +405,13 @@ function StudioInner() {
                   className={`frame relative w-20 h-14 outline-offset-2 ${g.id === selectedId ? "outline-2 outline-chroma" : ""}`}
                 >
                   {g.status === "done" && g.outputs[0] ? (
-                    <Media output={g.outputs[0]} alt="" />
+                    <Media output={g.outputs[0]} alt="" thumb />
                   ) : (
                     <span className="absolute inset-0 grid place-items-center text-xs text-on-slate-soft">
                       {pending(g) ? <span className="tally" /> : "Failed"}
                     </span>
                   )}
-                  <span className="absolute left-1 bottom-0.5 text-[0.6875rem] font-semibold text-white num drop-shadow">
+                  <span className="tile-chip">
                     {g.take}
                   </span>
                 </button>

@@ -95,8 +95,8 @@ function GalleryInner() {
                 onClick={() => show(g)}
                 aria-label={`Open take ${g.take}, ${findTool(g.toolId)?.name ?? g.toolId}`}
               >
-                <Media output={g.outputs[0]} alt="" />
-                <span className="absolute left-1.5 bottom-1 text-xs font-semibold text-white num drop-shadow">
+                <Media output={g.outputs[0]} alt="" thumb />
+                <span className="tile-chip">
                   {g.take}
                   {g.kind === "video" ? " · video" : ""}
                   {g.outputs.length > 1 ? ` · ${g.outputs.length}` : ""}
@@ -136,7 +136,7 @@ function GalleryInner() {
                 Close
               </button>
             </div>
-            <div className="monitor-stage">
+            <div className="monitor-stage monitor-stage-filled">
               <div className={`grid gap-1 w-full ${open.outputs.length > 1 ? "grid-cols-2" : ""}`}>
                 {open.outputs.map((o, i) => (
                   <div key={o.url} className="grid place-items-center">
