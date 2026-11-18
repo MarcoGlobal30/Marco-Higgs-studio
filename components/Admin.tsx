@@ -128,7 +128,7 @@ function AdminInner() {
               <tr key={c.key}>
                 <td className="font-semibold">{c.label}</td>
                 <td data-label="Status">
-                  {setup[c.key] ? "Done" : <span className="font-semibold text-tally">To do</span>}
+                  {setup[c.key] ? "Done" : <span className="font-semibold">To do</span>}
                 </td>
                 <td data-label="How" className="text-soft">
                   {setup[c.key] ? "" : c.how}
