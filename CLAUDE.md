@@ -35,7 +35,6 @@ text or assets. Same kinds of features, own brand and design.
 ## Memory
 
 After each working session, append a dated entry to the Obsidian note
-`AI Studio.md` in the vault at `/Users/marfielobo/Obsidian/Marco ai`
-(what changed, decisions made, what is next). The first version of that note
-is `docs/obsidian/AI Studio.md` in this repo: copy it into the vault if it is
-not there yet.
+`wiki/ventures/AI Studio.md` in the vault at `/Users/marfielobo/Obsidian/Marco ai`
+(what changed, decisions made, what is next), then follow the vault's own
+CLAUDE.md (bump `updated`, append one line to `log.md`).
