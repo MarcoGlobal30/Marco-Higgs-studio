@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Gate } from "@/components/Gate";
 import { Media } from "@/components/Media";
 import { findTool } from "@/lib/catalog";
@@ -21,37 +21,43 @@ function GalleryInner() {
   const [confirming, setConfirming] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
 
-  async function load(before?: string) {
+  const fetchPage = useCallback((before?: string) => {
+    const q = new URLSearchParams({ limit: String(PAGE) });
+    if (before) q.set("before", before);
+    api<{ generations: PublicGeneration[]; more: boolean }>(`/api/generations?${q}`)
+      .then((r) => {
+        setItems((list) => (before ? [...list, ...r.generations] : r.generations));
+        setMore(r.more);
+      })
+      .catch((e) => setError(message(e)))
+      .finally(() => setLoading(false));
+  }, []);
+
+  function loadMore() {
     setLoading(true);
     setError(undefined);
-    try {
-      const q = new URLSearchParams({ limit: String(PAGE) });
-      if (before) q.set("before", before);
-      const r = await api<{ generations: PublicGeneration[]; more: boolean }>(`/api/generations?${q}`);
-      setItems((list) => (before ? [...list, ...r.generations] : r.generations));
-      setMore(r.more);
-    } catch (e) {
-      setError(message(e));
-    } finally {
-      setLoading(false);
-    }
+    fetchPage(items.at(-1)?.createdAt);
   }
 
   useEffect(() => {
-    load();
-  }, []);
+    fetchPage();
+  }, [fetchPage]);
 
   useEffect(() => {
     if (open) dialog.current?.showModal();
     else dialog.current?.close();
-    setConfirming(false);
   }, [open]);
+
+  function show(g: PublicGeneration | undefined) {
+    setConfirming(false);
+    setOpen(g);
+  }
 
   async function remove(g: PublicGeneration) {
     try {
       await api(`/api/generations/${g.id}`, { method: "DELETE" });
       setItems((list) => list.filter((x) => x.id !== g.id));
-      setOpen(undefined);
+      show(undefined);
     } catch (e) {
       setError(message(e));
     }
@@ -86,7 +92,7 @@ function GalleryInner() {
               <button
                 type="button"
                 className="frame relative w-full aspect-square"
-                onClick={() => setOpen(g)}
+                onClick={() => show(g)}
                 aria-label={`Open take ${g.take}, ${findTool(g.toolId)?.name ?? g.toolId}`}
               >
                 <Media output={g.outputs[0]} alt="" />
@@ -111,14 +117,14 @@ function GalleryInner() {
       )}
 
       {more ? (
-        <button type="button" className="btn mt-6" disabled={loading} onClick={() => load(items.at(-1)?.createdAt)}>
+        <button type="button" className="btn mt-6" disabled={loading} onClick={loadMore}>
           {loading ? "Loading…" : "Load more"}
         </button>
       ) : null}
 
       <dialog
         ref={dialog}
-        onClose={() => setOpen(undefined)}
+        onClose={() => show(undefined)}
         className="monitor on-slate m-auto w-[min(100vw-1rem,64rem)] max-h-[calc(100dvh-1rem)] backdrop:bg-black/70 p-0"
       >
         {open ? (
@@ -126,7 +132,7 @@ function GalleryInner() {
             <div className="monitor-bar">
               <span className="font-semibold num">Take {open.take}</span>
               <span className="text-on-slate-soft truncate">{findTool(open.toolId)?.name}</span>
-              <button type="button" className="btn btn-small ml-auto" onClick={() => setOpen(undefined)}>
+              <button type="button" className="btn btn-small ml-auto" onClick={() => show(undefined)}>
                 Close
               </button>
             </div>
