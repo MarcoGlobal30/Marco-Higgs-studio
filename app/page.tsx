@@ -1,69 +1,194 @@
-import Image from "next/image";
+import Link from "next/link";
+import { StartPanel } from "@/components/landing/StartPanel";
+import { findModel, findTool, normalize, priceFrom, tools, type Params } from "@/lib/catalog";
+import { billing, brand } from "@/lib/config";
+
+// The landing page holds no per-visitor data on the server: the session is
+// read in the browser. Keep it that way, so the whole route stays static.
+export const ensureStatic = "navigation";
+
+const money = (n: number) =>
+  `${billing.currencySymbol}${n.toLocaleString("en-US", {
+    minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+    maximumFractionDigits: 2,
+  })}`;
+
+/** What one run costs, straight from the catalog so it never drifts from the studio. */
+function cost(toolId: string, modelId: string, params: Partial<Params> = {}): number | null {
+  const tool = findTool(toolId);
+  if (!tool) return null;
+  const model = findModel(tool, modelId);
+  return model.credits(normalize(tool, model, params));
+}
+
+const examples = [
+  { what: "A quick draft still (FLUX Schnell)", credits: cost("text-to-image", "flux-schnell") },
+  { what: "A detailed still at 1K (Nano Banana 2)", credits: cost("text-to-image", "nano-banana-2", { resolution: "1K" }) },
+  { what: "A 5 second clip at 768p (MiniMax H3 Max)", credits: cost("text-to-video", "h3-max", { duration: 5, resolution: "768P" }) },
+  { what: "A cut-out on transparency", credits: cost("remove-background", "bria-rmbg") },
+].filter((e): e is { what: string; credits: number } => e.credits !== null);
+
+const faq = [
+  {
+    q: "Do I need a subscription?",
+    a: "No. You buy a pack of credits once, and each generation takes a few. The studio shows the exact cost before you press Generate.",
+  },
+  {
+    q: "What happens if a generation fails?",
+    a: "The credits it cost go straight back to your balance.",
+  },
+  {
+    q: "Can I start from my own photo?",
+    a: "Yes. Image to video, edit image, upscale and remove background all start from a still you upload.",
+  },
+  ...(billing.signupBonus > 0
+    ? [
+        {
+          q: "Can I try it before I pay?",
+          a: `Yes. A new account starts with ${billing.signupBonus} credits, enough for a few draft stills.`,
+        },
+      ]
+    : []),
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <StartPanel>
+        <h1 className="display text-[clamp(3.25rem,9vw,6.5rem)]">
+          {brand.headline.map((line) => (
+            <span key={line} className="block text-balance">
+              {line}
+            </span>
+          ))}
+        </h1>
+        <p className="lede mt-5">{brand.description}</p>
+      </StartPanel>
+
+      <section id="tools" className="wrap mt-20 md:mt-28" aria-labelledby="tools-title">
+        <h2 id="tools-title" className="display text-[clamp(2.25rem,5vw,3.5rem)]">
+          The tools
+        </h2>
+        <p className="lede mt-3">
+          Every tool draws on the same credit balance. Prices start at the cheapest model and
+          setting.
+        </p>
+        <table className="sheet sheet-stack mt-8">
+          <thead>
+            <tr>
+              <th scope="col">Tool</th>
+              <th scope="col">You give</th>
+              <th scope="col">You get</th>
+              <th scope="col" className="text-right">
+                Cost
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {tools.map((t) => (
+              <tr key={t.id}>
+                <td>
+                  <Link href={`/studio?tool=${t.id}`} className="font-semibold hover:underline underline-offset-2">
+                    {t.name}
+                  </Link>
+                  <span className="hint block">{t.models.map((m) => m.name).join(", ")}</span>
+                </td>
+                <td data-label="You give">{t.gives}</td>
+                <td data-label="You get">{t.gets}</td>
+                <td data-label="Cost" className="num sm:text-right whitespace-nowrap">
+                  from {priceFrom(t)} {priceFrom(t) === 1 ? "credit" : "credits"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section className="wrap mt-20 md:mt-28 grid gap-12 lg:grid-cols-2" aria-labelledby="packs-title">
+        <div>
+          <h2 id="packs-title" className="display text-[clamp(2.25rem,5vw,3.5rem)]">
+            Credit packs
+          </h2>
+          <p className="lede mt-3">One-off payments, no subscription. Buy more when you run low.</p>
+          <table className="sheet sheet-stack mt-8">
+            <thead>
+              <tr>
+                <th scope="col">Pack</th>
+                <th scope="col" className="text-right">
+                  Credits
+                </th>
+                <th scope="col" className="text-right">
+                  Price
+                </th>
+                <th scope="col" className="text-right">
+                  Per 100 credits
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {billing.packs.map((p) => (
+                <tr key={p.id}>
+                  <td className="font-semibold">{p.name}</td>
+                  <td data-label="Credits" className="num sm:text-right">
+                    {p.credits.toLocaleString("en-US")}
+                  </td>
+                  <td data-label="Price" className="num sm:text-right">
+                    {money(p.price)}
+                  </td>
+                  <td data-label="Per 100 credits" className="num sm:text-right">
+                    {money((p.price / p.credits) * 100)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <Link href="/pricing" className="btn mt-6">
+            Buy credits
+          </Link>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div>
+          <h3 className="font-semibold text-lg">What a credit buys</h3>
+          <table className="sheet mt-4">
+            <tbody>
+              {examples.map((e) => (
+                <tr key={e.what}>
+                  <td>{e.what}</td>
+                  <td className="num text-right whitespace-nowrap">
+                    {e.credits} {e.credits === 1 ? "credit" : "credits"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="wrap mt-20 md:mt-28" aria-labelledby="faq-title">
+        <h2 id="faq-title" className="display text-[clamp(2.25rem,5vw,3.5rem)]">
+          Questions
+        </h2>
+        <div className="mt-8 max-w-3xl border-t border-ink">
+          {faq.map((f) => (
+            <details key={f.q} className="group border-b border-line">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
+                {f.q}
+                <span aria-hidden="true" className="text-xl leading-none text-soft group-open:rotate-45 transition-transform">
+                  +
+                </span>
+              </summary>
+              <p className="pb-5 pr-10 text-soft max-w-2xl">{f.a}</p>
+            </details>
+          ))}
+        </div>
+        <p className="hint mt-6">
+          Something else? Write to{" "}
+          <a className="link" href={`mailto:${brand.supportEmail}`}>
+            {brand.supportEmail}
+          </a>
+          .
+        </p>
+      </section>
+    </>
   );
 }

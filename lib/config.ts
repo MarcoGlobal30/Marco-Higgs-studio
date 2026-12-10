@@ -31,3 +31,50 @@ export const billing = {
 };
 
 export type Pack = (typeof billing.packs)[number];
+
+export interface Sample {
+  prompt: string;
+  tool: "text-to-image" | "text-to-video";
+  aspect: "16:9" | "9:16" | "1:1" | "4:3" | "3:4" | "21:9";
+  /**
+   * A real result to show, e.g. "/samples/ridges.jpg" saved in /public.
+   * Leave it out and placeholder art is drawn, with a note saying so.
+   */
+  image?: string;
+  /** Seed for the placeholder art when there is no image. Picked to avoid the purple palette. */
+  art?: string;
+}
+
+/** Example prompts on the landing page. Clicking one fills the prompt box. */
+export const samples: Sample[] = [
+  {
+    prompt: "Blue hour over layered mountain ridges, the sun just under the horizon, long lens",
+    tool: "text-to-image",
+    aspect: "16:9",
+    art: "blue-3",
+  },
+  {
+    prompt: "Slow push in on a ridge line as the last light goes, mist settling in the valleys",
+    tool: "text-to-video",
+    aspect: "16:9",
+    art: "ridges-2",
+  },
+  {
+    prompt: "Desert mesas at dusk, warm sky fading to navy, wide and very still",
+    tool: "text-to-image",
+    aspect: "4:3",
+    art: "mesa-2",
+  },
+  {
+    prompt: "A cliff above the sea at sunset, shot vertical for a phone screen",
+    tool: "text-to-video",
+    aspect: "9:16",
+    art: "sea-5",
+  },
+  {
+    prompt: "Cold morning over a frozen lake, pale sun, one dark tree line",
+    tool: "text-to-image",
+    aspect: "1:1",
+    art: "frost-5",
+  },
+];
