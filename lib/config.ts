@@ -41,12 +41,21 @@ export interface Sample {
    * Leave it out and placeholder art is drawn, with a note saying so.
    */
   image?: string;
-  /** Seed for the placeholder art when there is no image. Picked to avoid the purple palette. */
+  /** Seed for the placeholder art when there is no image. Picked to avoid purple and the action blue. */
   art?: string;
 }
 
-/** Example prompts on the landing page. Clicking one fills the prompt box. */
+/**
+ * Example prompts on the landing page. Clicking one fills the prompt box. The
+ * first one opens on the monitor, so make it a strong frame that is not blue.
+ */
 export const samples: Sample[] = [
+  {
+    prompt: "Desert mesas at dusk, warm sky fading to navy, wide and very still",
+    tool: "text-to-image",
+    aspect: "4:3",
+    art: "mesa-2",
+  },
   {
     prompt: "Blue hour over layered mountain ridges, the sun just under the horizon, long lens",
     tool: "text-to-image",
@@ -60,12 +69,6 @@ export const samples: Sample[] = [
     art: "ridges-2",
   },
   {
-    prompt: "Desert mesas at dusk, warm sky fading to navy, wide and very still",
-    tool: "text-to-image",
-    aspect: "4:3",
-    art: "mesa-2",
-  },
-  {
     prompt: "A cliff above the sea at sunset, shot vertical for a phone screen",
     tool: "text-to-video",
     aspect: "9:16",
@@ -75,6 +78,6 @@ export const samples: Sample[] = [
     prompt: "Cold morning over a frozen lake, pale sun, one dark tree line",
     tool: "text-to-image",
     aspect: "1:1",
-    art: "frost-5",
+    art: "lake-2",
   },
 ];

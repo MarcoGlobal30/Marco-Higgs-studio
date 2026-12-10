@@ -14,17 +14,17 @@ export function Footer() {
             </a>
           </p>
         </div>
-        <nav className="flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem]" aria-label="Footer">
-          <Link href="/pricing" className="hover:underline">
+        <nav className="flex flex-wrap gap-x-6 text-[0.9375rem]" aria-label="Footer">
+          <Link href="/pricing" className="inline-flex min-h-11 items-center hover:underline">
             Pricing
           </Link>
-          <Link href="/legal/terms" className="hover:underline">
+          <Link href="/legal/terms" className="inline-flex min-h-11 items-center hover:underline">
             Terms
           </Link>
-          <Link href="/legal/privacy" className="hover:underline">
+          <Link href="/legal/privacy" className="inline-flex min-h-11 items-center hover:underline">
             Privacy
           </Link>
-          <Link href="/legal/acceptable-use" className="hover:underline">
+          <Link href="/legal/acceptable-use" className="inline-flex min-h-11 items-center hover:underline">
             Acceptable use
           </Link>
         </nav>

@@ -38,10 +38,11 @@ upscale, remove background. Camera-move presets for the video tools.
 
 ## Not built: the screens
 
-`app/page.tsx` is still the starter page. Build these as static pages with
+The landing page `/` is built (`app/page.tsx`, `components/landing/`). Build
+the rest as static pages with
 client components (see the rules in `CLAUDE.md`):
 
-1. **Landing `/`**: headline from `brand.headline` in the `.display` style, a
+1. **Landing `/`** (built): headline from `brand.headline` in the `.display` style, a
    prompt box that sends people to `/studio?tool=...&prompt=...` (or to
    `/signup?next=...` when logged out), a strip of sample frames, a table of
    tools built from `tools` in `lib/catalog.ts` with "from N credits"
@@ -53,6 +54,10 @@ client components (see the rules in `CLAUDE.md`):
    every 2.5 s while a job is queued or running. Show a red `.tally` dot
    while generating. On an image result offer: animate, upscale, edit, remove
    background (these switch tool and reuse the output as the input image).
+   The landing page links here with `tool`, `prompt` and sometimes `aspect`
+   in the URL (snap them through `normalize()`). A prompt too long for a URL
+   arrives as `draft=1` instead: read it from `sessionStorage` under
+   `DRAFT_KEY` (`lib/client.ts`), then remove it.
 3. **Gallery `/gallery`**: grid of finished generations, filter by image or
    video, load more (`before` cursor), open one large, download, delete.
 4. **Pricing `/pricing`**: packs from `billing.packs`, what a credit buys,
@@ -83,6 +88,13 @@ client components (see the rules in `CLAUDE.md`):
 - Positioning: generic studio, or aimed at e-commerce product photos and ads.
 - Brand name (placeholder is "Bluehour").
 - Where to host (Vercel needs the Pro plan for commercial sites).
+
+## Known gaps
+
+- Failed generations are refunded only when `GET /api/generations/[id]` polls
+  them. If the studio is closed before a job fails, the refund waits until
+  that job is polled again. Run `refresh()` for the user's queued or running
+  jobs in `GET /api/generations` and `GET /api/me` so it always happens.
 
 ## Later
 

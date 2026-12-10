@@ -51,4 +51,10 @@ export async function shrinkImage(file: File, maxSide = 2048): Promise<File> {
   }
 }
 
+/**
+ * A prompt too long for a URL is handed to the studio through sessionStorage
+ * under this key; the studio URL then carries draft=1 instead of prompt=.
+ */
+export const DRAFT_KEY = "studio-draft-prompt";
+
 export const formatCredits = (n: number) => n.toLocaleString("en-US");

@@ -214,7 +214,18 @@ export function normalize(tool: Tool, model: Model, raw: Partial<Params>): Param
   };
 }
 
-/** Cheapest way to run a tool, for "from N credits" labels. */
+/**
+ * Cheapest way to run a tool, for "from N credits" labels. Tries every option
+ * the price can depend on, so the label is a true minimum, not the default.
+ */
 export function priceFrom(tool: Tool): number {
-  return Math.min(...tool.models.map((m) => m.credits(normalize(tool, m, {}))));
+  const each = <T,>(xs: readonly T[] | undefined): (T | undefined)[] => (xs?.length ? [...xs] : [undefined]);
+  let min = Infinity;
+  for (const m of tool.models)
+    for (const duration of each(m.durations))
+      for (const resolution of each(m.resolutions))
+        for (const scale of each(m.scales))
+          for (const audio of m.audio ? [false, true] : [undefined])
+            min = Math.min(min, m.credits(normalize(tool, m, { duration, resolution, scale, audio })));
+  return min;
 }

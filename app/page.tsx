@@ -35,7 +35,7 @@ const faq = [
   },
   {
     q: "What happens if a generation fails?",
-    a: "The credits it cost go straight back to your balance.",
+    a: "The credits it cost are returned to your balance.",
   },
   {
     q: "Can I start from my own photo?",
@@ -54,15 +54,18 @@ const faq = [
 export default function Home() {
   return (
     <>
-      <StartPanel>
-        <h1 className="display text-[clamp(3.25rem,9vw,6.5rem)]">
-          {brand.headline.map((line) => (
-            <span key={line} className="block text-balance">
-              {line}
-            </span>
-          ))}
-        </h1>
-        <p className="lede mt-5">{brand.description}</p>
+      <StartPanel
+        headline={
+          <h1 className="display text-[clamp(3.25rem,9vw,6.5rem)]">
+            {brand.headline.map((line) => (
+              <span key={line} className="block text-balance">
+                {line}
+              </span>
+            ))}
+          </h1>
+        }
+      >
+        <p className="lede">{brand.description}</p>
       </StartPanel>
 
       <section id="tools" className="wrap mt-20 md:mt-28" aria-labelledby="tools-title">
@@ -70,8 +73,7 @@ export default function Home() {
           The tools
         </h2>
         <p className="lede mt-3">
-          Every tool draws on the same credit balance. Prices start at the cheapest model and
-          setting.
+          Every tool draws on the same credit balance. Each price is the cheapest way to run it.
         </p>
         <table className="sheet sheet-stack mt-8">
           <thead>
@@ -88,7 +90,10 @@ export default function Home() {
             {tools.map((t) => (
               <tr key={t.id}>
                 <td>
-                  <Link href={`/studio?tool=${t.id}`} className="font-semibold hover:underline underline-offset-2">
+                  <Link
+                    href={`/studio?tool=${t.id}`}
+                    className="inline-block py-3.5 -my-3.5 font-semibold hover:underline underline-offset-2"
+                  >
                     {t.name}
                   </Link>
                   <span className="hint block">{t.models.map((m) => m.name).join(", ")}</span>
@@ -104,13 +109,19 @@ export default function Home() {
         </table>
       </section>
 
-      <section className="wrap mt-20 md:mt-28 grid gap-12 lg:grid-cols-2" aria-labelledby="packs-title">
-        <div>
+      <section
+        className="wrap mt-20 md:mt-28 grid gap-x-12 gap-y-8 lg:grid-cols-2 lg:items-start"
+        aria-labelledby="packs-title"
+      >
+        <div className="lg:col-span-2">
           <h2 id="packs-title" className="display text-[clamp(2.25rem,5vw,3.5rem)]">
             Credit packs
           </h2>
-          <p className="lede mt-3">One-off payments, no subscription. Buy more when you run low.</p>
-          <table className="sheet sheet-stack mt-8">
+          <p className="lede mt-3">One-off payments. Buy more when you run low.</p>
+        </div>
+
+        <div>
+          <table className="sheet sheet-stack">
             <thead>
               <tr>
                 <th scope="col">Pack</th>
@@ -147,21 +158,26 @@ export default function Home() {
           </Link>
         </div>
 
-        <div>
-          <h3 className="font-semibold text-lg">What a credit buys</h3>
-          <table className="sheet mt-4">
-            <tbody>
-              {examples.map((e) => (
-                <tr key={e.what}>
-                  <td>{e.what}</td>
-                  <td className="num text-right whitespace-nowrap">
-                    {e.credits} {e.credits === 1 ? "credit" : "credits"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <table className="sheet">
+          <thead>
+            <tr>
+              <th scope="col">What a credit buys</th>
+              <th scope="col" className="text-right">
+                Cost
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {examples.map((e) => (
+              <tr key={e.what}>
+                <td>{e.what}</td>
+                <td className="num text-right whitespace-nowrap">
+                  {e.credits} {e.credits === 1 ? "credit" : "credits"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </section>
 
       <section className="wrap mt-20 md:mt-28" aria-labelledby="faq-title">
@@ -177,7 +193,7 @@ export default function Home() {
                   +
                 </span>
               </summary>
-              <p className="pb-5 pr-10 text-soft max-w-2xl">{f.a}</p>
+              <p className="pb-5 pr-10 text-[0.9375rem] text-soft max-w-2xl">{f.a}</p>
             </details>
           ))}
         </div>
