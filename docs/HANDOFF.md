@@ -74,6 +74,9 @@ client components (see the rules in `CLAUDE.md`):
 - Left-aligned layouts. Tables for lists of tools and packs (`.sheet`), not
   rows of identical cards. Sentence-case labels. No arrows in button text.
 - Must work on a phone first: 44 px touch targets, tables stack (`.sheet-stack`).
+- Use the `unslop` skill (`.claude/skills/unslop`, CC BY 4.0, by Damir
+  Sokolovsky) to check each screen for the generic AI look as it is built.
+  Where it disagrees with this plan, this plan wins.
 
 ## Open decisions for Marfie
 
