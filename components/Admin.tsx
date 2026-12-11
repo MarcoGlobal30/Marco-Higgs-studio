@@ -7,7 +7,7 @@ import { billing } from "@/lib/config";
 import type { Stats } from "@/lib/store/types";
 import { Gate } from "./Gate";
 
-type Setup = Record<"database" | "models" | "payments" | "webhook" | "authSecret" | "ownerKey", boolean>;
+type Setup = Record<"database" | "models" | "payments" | "webhook" | "authSecret" | "ownerKey" | "email", boolean>;
 type Row = PublicUser & { createdAt: string; generations: number };
 type Overview = { setup: Setup; stats: Stats; users: Row[] };
 
@@ -18,6 +18,11 @@ const checklist: { key: keyof Setup; label: string; how: string }[] = [
   { key: "models", label: "Model provider", how: "Set FAL_KEY. Until then results are placeholder art." },
   { key: "payments", label: "Payments", how: "Set STRIPE_SECRET_KEY to sell credit packs." },
   { key: "webhook", label: "Payment webhook", how: "Set STRIPE_WEBHOOK_SECRET so purchases add credits." },
+  {
+    key: "email",
+    label: "Email",
+    how: "Set RESEND_API_KEY and MAIL_FROM. Needed for password resets and confirming addresses.",
+  },
 ];
 
 function Grant({ row, onDone }: { row: Row; onDone: (credits: number) => void }) {
@@ -178,6 +183,7 @@ function AdminInner() {
                 <td>
                   <span className="font-semibold">{u.name}</span>
                   {u.role === "owner" ? <span className="hint"> · owner</span> : null}
+                  {u.emailVerified ? null : <span className="hint"> · email not confirmed</span>}
                   <span className="block hint break-all">{u.email}</span>
                 </td>
                 <td data-label="Joined" className="num whitespace-nowrap">
@@ -193,9 +199,10 @@ function AdminInner() {
                   {u.role === "owner" ? null : (
                     <Grant
                       row={u}
-                      onDone={(credits) =>
-                        setData((d) => d && { ...d, users: d.users.map((x) => (x.id === u.id ? { ...x, credits } : x)) })
-                      }
+                      onDone={(credits) => {
+                        setData((d) => d && { ...d, users: d.users.map((x) => (x.id === u.id ? { ...x, credits } : x)) });
+                        load(); // totals change too
+                      }}
                     />
                   )}
                 </td>

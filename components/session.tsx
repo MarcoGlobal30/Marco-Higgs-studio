@@ -12,6 +12,10 @@ interface Session {
   demo: boolean;
   /** Stripe is connected. */
   payments: boolean;
+  /** Email works on this site. */
+  mail: boolean;
+  /** Free sign-up credits wait for a confirmed address. */
+  bonusOnVerify: boolean;
   refresh: () => Promise<void>;
   setUser: (user: PublicUser | null) => void;
   setCredits: (credits: number) => void;
@@ -19,10 +23,10 @@ interface Session {
 
 const Ctx = createContext<Session | null>(null);
 
-type Me = { user: PublicUser | null; demo: boolean; payments: boolean };
+type Me = { user: PublicUser | null; demo: boolean; payments: boolean; mail: boolean; bonusOnVerify: boolean };
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
-  const [me, setMe] = useState<Me>({ user: null, demo: false, payments: false });
+  const [me, setMe] = useState<Me>({ user: null, demo: false, payments: false, mail: false, bonusOnVerify: false });
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {

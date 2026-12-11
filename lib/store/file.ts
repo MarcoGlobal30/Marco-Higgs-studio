@@ -66,6 +66,13 @@ export function fileStore(): Store {
         save();
       }
     },
+    async patchUser(id, patch) {
+      const u = user(id);
+      if (u) {
+        Object.assign(u, patch);
+        save();
+      }
+    },
     async nextTake(userId) {
       const u = user(userId);
       if (!u) return 1;
@@ -121,10 +128,15 @@ export function fileStore(): Store {
       save();
       return true;
     },
-    async listGenerations(userId, limit, before) {
+    async listGenerations(userId, limit, before, kind) {
       return structuredClone(
         data.generations
-          .filter((g) => g.userId === userId && (!before || g.createdAt < before))
+          .filter(
+            (g) =>
+              g.userId === userId &&
+              (!before || g.createdAt < before) &&
+              (!kind || (g.kind === kind && g.status === "done")),
+          )
           .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
           .slice(0, limit),
       );

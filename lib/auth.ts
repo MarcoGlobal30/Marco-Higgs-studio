@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
@@ -44,8 +45,14 @@ export async function currentUser(): Promise<User | null> {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, secret(), { algorithms: ["HS256"] });
-    if (!payload.sub) return null;
-    return (await getStore()).userById(payload.sub);
+    // Emailed link tokens carry a purpose and are never a login.
+    if (!payload.sub || payload.p !== undefined) return null;
+    const user = await (await getStore()).userById(payload.sub);
+    // A password reset signs out every session started before it.
+    if (user?.passwordChangedAt && payload.iat !== undefined) {
+      if (payload.iat < Math.floor(Date.parse(user.passwordChangedAt) / 1000)) return null;
+    }
+    return user;
   } catch (e) {
     if (e instanceof HttpError) throw e;
     return null;
@@ -66,6 +73,51 @@ export async function requireOwner(): Promise<User> {
 
 /** The parts of a user that are safe to send to the browser. */
 export function publicUser(u: User) {
-  return { id: u.id, email: u.email, name: u.name, credits: u.credits, role: u.role };
+  return {
+    id: u.id,
+    email: u.email,
+    name: u.name,
+    credits: u.credits,
+    role: u.role,
+    emailVerified: Boolean(u.emailVerified),
+  };
+}
+
+// --- Emailed links ----------------------------------------------------------
+// Signed, short-lived tokens. Nothing is stored: each one carries a mark of
+// the state it was made for, so a reset link dies once the password changes
+// and a confirm link dies if the address does.
+
+export type LinkPurpose = "verify" | "reset";
+
+const mark = (purpose: LinkPurpose, u: User) =>
+  createHash("sha256")
+    .update(purpose === "reset" ? u.passwordHash : u.email)
+    .digest("hex")
+    .slice(0, 24);
+
+export async function linkToken(purpose: LinkPurpose, user: User): Promise<string> {
+  return new SignJWT({ p: purpose, m: mark(purpose, user) })
+    .setProtectedHeader({ alg: "HS256" })
+    .setSubject(user.id)
+    .setIssuedAt()
+    .setExpirationTime(purpose === "reset" ? "1h" : "3d")
+    .sign(secret());
+}
+
+/** The user a link was made for. Throws when it is expired, used or not ours. */
+export async function userFromLink(purpose: LinkPurpose, token: string): Promise<User> {
+  const stale = new HttpError(400, "This link has expired or was already used. Ask for a new one.");
+  let payload;
+  try {
+    ({ payload } = await jwtVerify(token, secret(), { algorithms: ["HS256"] }));
+  } catch (e) {
+    if (e instanceof HttpError) throw e;
+    throw stale;
+  }
+  if (payload.p !== purpose || !payload.sub) throw stale;
+  const user = await (await getStore()).userById(payload.sub);
+  if (!user || payload.m !== mark(purpose, user)) throw stale;
+  return user;
 }
 export type PublicUser = ReturnType<typeof publicUser>;

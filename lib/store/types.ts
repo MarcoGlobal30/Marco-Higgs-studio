@@ -11,7 +11,13 @@ export interface User {
   role: Role;
   takes: number;
   createdAt: string;
+  /** True once the address was confirmed from an emailed link. */
+  emailVerified?: boolean;
+  /** Sessions started before this moment stop working. */
+  passwordChangedAt?: string;
 }
+
+export type UserPatch = Partial<Pick<User, "passwordHash" | "emailVerified" | "passwordChangedAt">>;
 
 export type GenerationStatus = "queued" | "running" | "done" | "failed";
 
@@ -85,6 +91,7 @@ export interface Store {
   userById(id: string): Promise<User | null>;
   listUsers(limit: number): Promise<User[]>;
   setRole(id: string, role: Role): Promise<void>;
+  patchUser(id: string, patch: UserPatch): Promise<void>;
   /** Increments the user's take counter and returns the new number. */
   nextTake(userId: string): Promise<number>;
   /**
@@ -98,7 +105,7 @@ export interface Store {
   patchGeneration(id: string, patch: Partial<Generation>): Promise<Generation | null>;
   /** Marks a generation refunded; true only for the first caller. */
   claimRefund(id: string): Promise<boolean>;
-  listGenerations(userId: string, limit: number, before?: string): Promise<Generation[]>;
+  listGenerations(userId: string, limit: number, before?: string, kind?: Kind): Promise<Generation[]>;
   deleteGeneration(id: string, userId: string): Promise<boolean>;
   generationCounts(): Promise<Record<string, number>>;
   stats(): Promise<Stats>;

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import type { PublicUser } from "@/lib/auth";
 import { api, formatCredits, message } from "@/lib/client";
 import { Gate } from "./Gate";
+import { VerifyNotice } from "./Recover";
 import { useSession } from "./session";
 
 function OwnerKeyForm() {
@@ -94,6 +95,8 @@ function AccountInner() {
           </p>
         ) : null}
 
+        <VerifyNotice className="mb-6" />
+
         <table className="sheet mb-10">
           <tbody>
             <tr>
@@ -106,7 +109,10 @@ function AccountInner() {
               <th scope="row" className="!border-line !pb-[0.875rem] !pt-[0.875rem]">
                 Email
               </th>
-              <td className="break-all">{user.email}</td>
+              <td className="break-all">
+                {user.email}
+                {user.emailVerified ? <span className="hint"> · confirmed</span> : null}
+              </td>
             </tr>
             <tr>
               <th scope="row" className="!border-line !pb-[0.875rem] !pt-[0.875rem]">

@@ -33,6 +33,7 @@ Copy `.env.example` to `.env.local` (or set the same variables on your host).
 | `AUTH_SECRET`, `MONGODB_URI`, `OWNER_KEY` | Required in production |
 | `FAL_KEY` | Real image and video generation (pay per use) |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Selling credit packs |
+| `RESEND_API_KEY`, `MAIL_FROM` | Password reset and confirm-your-email messages |
 
 ## Where things are
 
@@ -54,7 +55,8 @@ for the owner account's own usage.
 
 ## Before you sell to the public
 
-- Add email verification and password reset (needs an email service).
+- Connect email (a resend.com key and a verified sender domain) so password
+  reset works and free credits wait for a confirmed address.
 - Have a lawyer review the terms, privacy and acceptable-use pages.
 - Copy finished outputs to your own storage (provider links may not last).
 - Check model endpoint IDs in `lib/catalog.server.ts`; providers rename models.

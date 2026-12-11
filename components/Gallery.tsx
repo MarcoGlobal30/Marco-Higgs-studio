@@ -21,26 +21,46 @@ function GalleryInner() {
   const [confirming, setConfirming] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
 
-  const fetchPage = useCallback((before?: string) => {
+  // Counts requests so a slow answer for an old filter can't overwrite a newer one.
+  const request = useRef(0);
+
+  const fetchPage = useCallback((kind: Filter, before?: string) => {
+    const id = ++request.current;
     const q = new URLSearchParams({ limit: String(PAGE) });
     if (before) q.set("before", before);
+    if (kind !== "all") q.set("kind", kind);
     api<{ generations: PublicGeneration[]; more: boolean }>(`/api/generations?${q}`)
       .then((r) => {
+        if (id !== request.current) return;
         setItems((list) => (before ? [...list, ...r.generations] : r.generations));
         setMore(r.more);
       })
-      .catch((e) => setError(message(e)))
-      .finally(() => setLoading(false));
+      .catch((e) => {
+        if (id === request.current) setError(message(e));
+      })
+      .finally(() => {
+        if (id === request.current) setLoading(false);
+      });
   }, []);
 
   function loadMore() {
     setLoading(true);
     setError(undefined);
-    fetchPage(items.at(-1)?.createdAt);
+    fetchPage(filter, items.at(-1)?.createdAt);
+  }
+
+  function pick(f: Filter) {
+    if (f === filter) return;
+    setFilter(f);
+    setItems([]);
+    setMore(false);
+    setLoading(true);
+    setError(undefined);
+    fetchPage(f);
   }
 
   useEffect(() => {
-    fetchPage();
+    fetchPage("all");
   }, [fetchPage]);
 
   useEffect(() => {
@@ -65,6 +85,8 @@ function GalleryInner() {
 
   const done = items.filter((g) => g.status === "done" && g.outputs.length);
   const shown = filter === "all" ? done : done.filter((g) => g.kind === filter);
+  const emptyText =
+    filter === "all" ? "Nothing here yet. Finished takes show up here." : `No ${filter}s yet.`;
 
   return (
     <div className="wrap py-6 sm:py-10">
@@ -72,7 +94,7 @@ function GalleryInner() {
         <h1 className="display text-5xl">Gallery</h1>
         <div className="flex gap-2 ml-auto" role="group" aria-label="Show">
           {(["all", "image", "video"] as const).map((f) => (
-            <button key={f} type="button" className="chip" aria-pressed={filter === f} onClick={() => setFilter(f)}>
+            <button key={f} type="button" className="chip" aria-pressed={filter === f} onClick={() => pick(f)}>
               {f === "all" ? "All" : f === "image" ? "Images" : "Videos"}
             </button>
           ))}
@@ -109,7 +131,7 @@ function GalleryInner() {
         <p className="hint">Loading…</p>
       ) : (
         <div className="panel p-6 max-w-lg">
-          <p className="mb-4">{done.length ? "Nothing of that kind yet." : "Nothing here yet. Finished takes show up here."}</p>
+          <p className="mb-4">{emptyText}</p>
           <Link href="/studio" className="btn btn-primary">
             Open the studio
           </Link>

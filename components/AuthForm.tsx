@@ -17,7 +17,7 @@ function safeNext(raw: string | null): string {
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const search = useSearchParams();
   const router = useRouter();
-  const { setUser } = useSession();
+  const { setUser, bonusOnVerify } = useSession();
   const next = safeNext(search.get("next"));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -48,7 +48,11 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         <h1 className="display text-[clamp(3rem,12vw,4.5rem)] mb-3">{signup ? "Create an account" : "Log in"}</h1>
         <p className="lede mb-8">
           {signup
-            ? `Start with ${billing.signupBonus} free credits. No card needed.`
+            ? billing.signupBonus > 0
+              ? bonusOnVerify
+                ? `Confirm your email and get ${billing.signupBonus} free credits. No card needed.`
+                : `Start with ${billing.signupBonus} free credits. No card needed.`
+              : "Pay per generation with credits. No subscription."
             : "Welcome back. Pick up where you left off."}
         </p>
         <form onSubmit={submit} className="flex flex-col gap-4" noValidate={false}>
@@ -79,7 +83,15 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
               minLength={signup ? 8 : undefined}
               required
             />
-            {signup ? <p className="hint mt-1">At least 8 characters.</p> : null}
+            {signup ? (
+              <p className="hint mt-1">At least 8 characters.</p>
+            ) : (
+              <p className="hint mt-1">
+                <Link href="/forgot" className="link">
+                  Forgot your password?
+                </Link>
+              </p>
+            )}
           </div>
           {error ? (
             <p className="notice notice-error" role="alert">

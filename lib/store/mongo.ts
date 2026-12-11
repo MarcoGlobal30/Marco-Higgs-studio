@@ -79,6 +79,9 @@ export async function mongoStore(): Promise<Store> {
     async setRole(id, role) {
       await users.updateOne({ _id: id }, { $set: { role } });
     },
+    async patchUser(id, patch) {
+      await users.updateOne({ _id: id }, { $set: patch });
+    },
     async nextTake(userId) {
       const doc = await users.findOneAndUpdate(
         { _id: userId },
@@ -146,8 +149,10 @@ export async function mongoStore(): Promise<Store> {
       );
       return res.modifiedCount === 1;
     },
-    async listGenerations(userId, limit, before) {
-      const filter = before ? { userId, createdAt: { $lt: before } } : { userId };
+    async listGenerations(userId, limit, before, kind) {
+      const filter: Record<string, unknown> = { userId };
+      if (before) filter.createdAt = { $lt: before };
+      if (kind) Object.assign(filter, { kind, status: "done" });
       const docs = await gens.find(filter).sort({ createdAt: -1 }).limit(limit).toArray();
       return docs.map((d) => fromDoc<Generation>(d)!);
     },

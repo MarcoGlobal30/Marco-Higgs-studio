@@ -16,8 +16,9 @@ export const billing = {
   currency: "usd",
   currencySymbol: "$",
   /**
-   * Free credits for each new account. There is no email verification yet,
-   * so keep this small (or 0) or people can farm sign-ups.
+   * Free credits for each new account. Once email is connected they are only
+   * given after the address is confirmed; until then keep this small (or 0)
+   * or people can farm sign-ups.
    */
   signupBonus: 10,
   /** Roughly what one credit costs you at the model provider. Prices in catalog.ts are built on this. */

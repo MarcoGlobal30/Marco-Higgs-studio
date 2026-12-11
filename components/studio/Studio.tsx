@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Gate } from "@/components/Gate";
 import { Media } from "@/components/Media";
+import { VerifyNotice } from "@/components/Recover";
 import { useSession } from "@/components/session";
 import { findModel, findTool, motions, normalize, tools, type Tool } from "@/lib/catalog";
 import { api, formatCredits, message, shrinkImage } from "@/lib/client";
@@ -186,6 +187,7 @@ function StudioInner() {
       <h1 className="display text-5xl mb-5">Studio</h1>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] items-start">
       <form onSubmit={generate} className="flex flex-col gap-5 order-2 lg:order-1">
+        <VerifyNotice onlyIfCreditsWait />
         {demo ? (
           <p className="notice">Demo mode: results are placeholder art. No model key is connected.</p>
         ) : null}

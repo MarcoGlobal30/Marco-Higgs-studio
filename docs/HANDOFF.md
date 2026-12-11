@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 18 Nov 2026
+Last updated: 12 Dec 2026
 
 ## Built (compiles, production build passes)
 
@@ -10,7 +10,9 @@ Last updated: 18 Nov 2026
 | Tools and models (browser-safe) | `lib/catalog.ts` |
 | Provider endpoints and request mapping | `lib/catalog.server.ts` |
 | Database: MongoDB, with local JSON fallback | `lib/store/*` |
-| Login sessions, password hashing, owner check | `lib/auth.ts` |
+| Login sessions, password hashing, owner check, emailed-link tokens | `lib/auth.ts` |
+| Email (Resend, or printed in the terminal locally) | `lib/mail.ts` |
+| Confirm-email, reset and sign-up bonus steps | `lib/account.ts` |
 | Route wrapper, rate limit, site URL | `lib/http.ts` |
 | Provider layer: fal.ai and demo mode | `lib/providers.ts` |
 | Status polling, refunds, public shape | `lib/generations.ts` |
@@ -24,6 +26,8 @@ API routes (all under `app/api/`):
 | Route | Does |
 | --- | --- |
 | `POST auth/signup`, `auth/login`, `auth/logout` | Accounts |
+| `POST auth/forgot`, `auth/reset` | Password reset by emailed link |
+| `POST auth/verify`, `auth/verify/send` | Confirm an email address, re-send the link |
 | `GET me` | Current user, demo flag, payments flag |
 | `POST owner/claim` | Turns the logged-in account into the owner with `OWNER_KEY` |
 | `POST upload` | Uploads a start image, returns its URL |
@@ -46,13 +50,29 @@ owner gate), `components/Media.tsx` (image/video/demo output),
 
 Known gaps:
 
-- `components/session.tsx` has one pre-existing lint error
-  (`react-hooks/set-state-in-effect`); harmless, not fixed.
-- Gallery filters image/video on the client, so a filtered view can look
-  short until "Load more" is pressed. Add a `kind` filter to
-  `GET /api/generations` if that matters.
-- Admin totals don't refresh after a grant until "Refresh" is pressed.
-- Legal pages are drafts with [bracketed] decisions for a lawyer.
+- Legal pages are drafts with [bracketed] decisions for a lawyer. The
+  privacy draft does not yet name the email provider (Resend).
+- The new `/forgot`, `/reset`, `/verify` pages were tested through the API
+  and render, but were not eyeballed at phone width.
+- No "change password" or "change email" on the account page yet.
+
+## Email, password reset, confirmed addresses (built 12 Dec 2026)
+
+- Pages `/forgot`, `/reset`, `/verify` in `components/Recover.tsx`; "Forgot
+  your password?" on the login form; a confirm-email notice on `/account`
+  (and in the studio when free credits are waiting on it).
+- Links are signed tokens, nothing stored. A reset link lasts 1 hour and
+  dies when the password changes; a confirm link lasts 3 days. Neither works
+  as a login. A reset signs out every other device (`passwordChangedAt`).
+- Email modes (`mailMode()` in `lib/mail.ts`): `resend` with
+  `RESEND_API_KEY` + `MAIL_FROM`; `log` locally without them (mail printed in
+  the terminal, link shown on the page); `off` in production without them
+  (reset returns a clear "not set up" message).
+- Sign-up bonus: with real email on, the free credits are held until the
+  address is confirmed. It is applied once per account (`uniqueRef`).
+- Also fixed: gallery image/video filter now runs on the server
+  (`GET /api/generations?kind=`); admin totals reload after a grant; admin
+  checklist has an Email row and marks unconfirmed accounts.
 
 Original brief for each screen:
 
@@ -98,7 +118,7 @@ Original brief for each screen:
 
 ## Later
 
-- Email verification and password reset.
+- Change password and change email from the account page.
 - Copy outputs to own storage (Cloudflare R2 or S3).
 - More tools: lipsync, first/last frame, video upscale, consistent characters.
 - A local provider (ComfyUI on your own GPU) in `lib/providers.ts`.

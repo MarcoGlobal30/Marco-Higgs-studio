@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
+import { bonusNeedsVerifiedEmail, grantSignupBonus, sendVerification } from "@/lib/account";
 import { hashPassword, publicUser, startSession } from "@/lib/auth";
-import { billing } from "@/lib/config";
 import { HttpError, handle, json, rateLimit } from "@/lib/http";
 import { getStore } from "@/lib/store";
 
@@ -39,11 +39,18 @@ export const POST = handle(async (req) => {
   });
   if (!user) throw new HttpError(409, "An account with this email already exists. Log in instead.");
 
-  const withBonus =
-    billing.signupBonus > 0
-      ? await store.addCredits(user.id, billing.signupBonus, { reason: "signup_bonus" })
-      : user;
+  // With real email connected, the free credits wait until the address is
+  // confirmed, so sign-ups can't be farmed with made-up addresses.
+  const ready = bonusNeedsVerifiedEmail() ? user : await grantSignupBonus(user);
+
+  // A failed send must not block the account: it can be re-sent from /account.
+  let devLink: string | undefined;
+  try {
+    devLink = await sendVerification(req, user);
+  } catch (e) {
+    console.error(e);
+  }
 
   await startSession(user.id);
-  return json({ user: publicUser(withBonus ?? user) });
+  return json({ user: publicUser(ready), devLink });
 });
