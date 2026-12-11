@@ -88,7 +88,7 @@ export function publicUser(u: User) {
 // the state it was made for, so a reset link dies once the password changes
 // and a confirm link dies if the address does.
 
-export type LinkPurpose = "verify" | "reset";
+export type LinkPurpose = "verify" | "reset" | "email";
 
 const mark = (purpose: LinkPurpose, u: User) =>
   createHash("sha256")
@@ -96,8 +96,8 @@ const mark = (purpose: LinkPurpose, u: User) =>
     .digest("hex")
     .slice(0, 24);
 
-export async function linkToken(purpose: LinkPurpose, user: User): Promise<string> {
-  return new SignJWT({ p: purpose, m: mark(purpose, user) })
+export async function linkToken(purpose: LinkPurpose, user: User, newEmail?: string): Promise<string> {
+  return new SignJWT({ p: purpose, m: mark(purpose, user), ...(newEmail ? { e: newEmail } : {}) })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(user.id)
     .setIssuedAt()
@@ -107,6 +107,19 @@ export async function linkToken(purpose: LinkPurpose, user: User): Promise<strin
 
 /** The user a link was made for. Throws when it is expired, used or not ours. */
 export async function userFromLink(purpose: LinkPurpose, token: string): Promise<User> {
+  return (await readLink(purpose, token)).user;
+}
+
+/** The account and the new address carried by a change-of-email link. */
+export async function emailChangeFromLink(token: string): Promise<{ user: User; email: string }> {
+  const { user, payload } = await readLink("email", token);
+  if (typeof payload.e !== "string") {
+    throw new HttpError(400, "This link has expired or was already used. Ask for a new one.");
+  }
+  return { user, email: payload.e };
+}
+
+async function readLink(purpose: LinkPurpose, token: string) {
   const stale = new HttpError(400, "This link has expired or was already used. Ask for a new one.");
   let payload;
   try {
@@ -118,6 +131,6 @@ export async function userFromLink(purpose: LinkPurpose, token: string): Promise
   if (payload.p !== purpose || !payload.sub) throw stale;
   const user = await (await getStore()).userById(payload.sub);
   if (!user || payload.m !== mark(purpose, user)) throw stale;
-  return user;
+  return { user, payload };
 }
 export type PublicUser = ReturnType<typeof publicUser>;

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { markVerified } from "@/lib/account";
+import { markVerified, notifyPasswordChanged } from "@/lib/account";
 import { hashPassword, publicUser, startSession, userFromLink } from "@/lib/auth";
 import { handle, json, rateLimit } from "@/lib/http";
 import { getStore } from "@/lib/store";
@@ -26,5 +26,6 @@ export const POST = handle(async (req) => {
   // Opening an emailed link proves the address too.
   const updated = await markVerified(user);
   await startSession(user.id);
+  await notifyPasswordChanged(user);
   return json({ user: publicUser(updated) });
 });

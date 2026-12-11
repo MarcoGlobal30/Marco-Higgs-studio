@@ -92,6 +92,8 @@ export interface Store {
   listUsers(limit: number): Promise<User[]>;
   setRole(id: string, role: Role): Promise<void>;
   patchUser(id: string, patch: UserPatch): Promise<void>;
+  /** Moves an account to a new, confirmed address. False when another account already uses it. */
+  changeEmail(id: string, email: string): Promise<boolean>;
   /** Increments the user's take counter and returns the new number. */
   nextTake(userId: string): Promise<number>;
   /**

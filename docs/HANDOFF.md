@@ -28,6 +28,8 @@ API routes (all under `app/api/`):
 | `POST auth/signup`, `auth/login`, `auth/logout` | Accounts |
 | `POST auth/forgot`, `auth/reset` | Password reset by emailed link |
 | `POST auth/verify`, `auth/verify/send` | Confirm an email address, re-send the link |
+| `POST account/password` | Change password (needs the current one) |
+| `POST account/email`, `account/email/confirm` | Change email: link to the new address, then confirm |
 | `GET me` | Current user, demo flag, payments flag |
 | `POST owner/claim` | Turns the logged-in account into the owner with `OWNER_KEY` |
 | `POST upload` | Uploads a start image, returns its URL |
@@ -54,7 +56,8 @@ Known gaps:
   privacy draft does not yet name the email provider (Resend).
 - The new `/forgot`, `/reset`, `/verify` pages were tested through the API
   and render, but were not eyeballed at phone width.
-- No "change password" or "change email" on the account page yet.
+- The account page's new Password and Email forms were tested through the
+  API and render, but were not eyeballed at phone width.
 
 ## Email, password reset, confirmed addresses (built 12 Dec 2026)
 
@@ -70,6 +73,10 @@ Known gaps:
   (reset returns a clear "not set up" message).
 - Sign-up bonus: with real email on, the free credits are held until the
   address is confirmed. It is applied once per account (`uniqueRef`).
+- Account page (`components/AccountSecurity.tsx`): change password (signs
+  out other devices) and change email. The address only changes when the
+  link sent to the new address is opened; the old address gets a notice.
+  Password changes and resets also send a notice.
 - Also fixed: gallery image/video filter now runs on the server
   (`GET /api/generations?kind=`); admin totals reload after a grant; admin
   checklist has an Email row and marks unconfirmed accounts.
@@ -118,7 +125,6 @@ Original brief for each screen:
 
 ## Later
 
-- Change password and change email from the account page.
 - Copy outputs to own storage (Cloudflare R2 or S3).
 - More tools: lipsync, first/last frame, video upscale, consistent characters.
 - A local provider (ComfyUI on your own GPU) in `lib/providers.ts`.

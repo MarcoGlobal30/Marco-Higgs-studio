@@ -73,6 +73,14 @@ export function fileStore(): Store {
         save();
       }
     },
+    async changeEmail(id, email) {
+      const u = user(id);
+      if (!u || data.users.some((x) => x.email === email && x.id !== id)) return false;
+      u.email = email;
+      u.emailVerified = true;
+      save();
+      return true;
+    },
     async nextTake(userId) {
       const u = user(userId);
       if (!u) return 1;

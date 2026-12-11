@@ -82,6 +82,15 @@ export async function mongoStore(): Promise<Store> {
     async patchUser(id, patch) {
       await users.updateOne({ _id: id }, { $set: patch });
     },
+    async changeEmail(id, email) {
+      try {
+        const res = await users.updateOne({ _id: id }, { $set: { email, emailVerified: true } });
+        return res.matchedCount === 1;
+      } catch (e) {
+        if (duplicate(e)) return false;
+        throw e;
+      }
+    },
     async nextTake(userId) {
       const doc = await users.findOneAndUpdate(
         { _id: userId },

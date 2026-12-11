@@ -66,3 +66,47 @@ export async function markVerified(user: User): Promise<User> {
   if (!user.emailVerified) await store.patchUser(user.id, { emailVerified: true });
   return grantSignupBonus({ ...user, emailVerified: true });
 }
+
+/** Sends the confirm link for a change of address to the NEW address. */
+export async function sendEmailChange(req: NextRequest, user: User, email: string): Promise<string | undefined> {
+  const link = `${siteUrl(req)}/verify?change=1&token=${await linkToken("email", user, email)}`;
+  await sendMail(email, `Confirm your new email for ${brand.name}`, [
+    `Hi ${user.name},`,
+    "",
+    `Open the link below to move your ${brand.name} account from ${user.email} to this address. It works for 3 days.`,
+    "",
+    link,
+    "",
+    "If you didn't ask for this, ignore this email. Nothing changes.",
+  ]);
+  return devLink(link);
+}
+
+/** Tells the old address that the account moved. Never blocks the change. */
+export async function notifyEmailChanged(user: User, email: string): Promise<void> {
+  try {
+    await sendMail(user.email, `Your ${brand.name} email was changed`, [
+      `Hi ${user.name},`,
+      "",
+      `Your account now uses ${email} to log in.`,
+      `If you didn't do this, write to ${brand.supportEmail} straight away.`,
+    ]);
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+/** Tells the account that its password changed. Never blocks the change. */
+export async function notifyPasswordChanged(user: User): Promise<void> {
+  if (mailMode() === "off") return;
+  try {
+    await sendMail(user.email, `Your ${brand.name} password was changed`, [
+      `Hi ${user.name},`,
+      "",
+      "Your password was just changed and other devices were logged out.",
+      `If you didn't do this, reset it from the login page and write to ${brand.supportEmail}.`,
+    ]);
+  } catch (e) {
+    console.error(e);
+  }
+}

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { PublicUser } from "@/lib/auth";
 import { api, formatCredits, message } from "@/lib/client";
+import { AccountSecurity } from "./AccountSecurity";
 import { Gate } from "./Gate";
 import { VerifyNotice } from "./Recover";
 import { useSession } from "./session";
@@ -142,6 +143,8 @@ function AccountInner() {
             {leaving ? "Logging out…" : "Log out"}
           </button>
         </div>
+
+        <AccountSecurity />
 
         {owner ? null : (
           <section aria-labelledby="owner-h" className="border-t border-line pt-8">

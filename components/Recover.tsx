@@ -168,7 +168,10 @@ export function ResetForm() {
 }
 
 export function VerifyEmail() {
-  const token = useSearchParams().get("token");
+  const params = useSearchParams();
+  const token = params.get("token");
+  /** The link finishes a change of address instead of confirming the current one. */
+  const change = params.get("change") === "1";
   const { user, refresh, bonusOnVerify } = useSession();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -182,7 +185,7 @@ export function VerifyEmail() {
     setBusy(true);
     setError(undefined);
     try {
-      await api("/api/auth/verify", { body: { token } });
+      await api(change ? "/api/account/email/confirm" : "/api/auth/verify", { body: { token } });
       await refresh();
       setDone(true);
     } catch (err) {
@@ -194,6 +197,15 @@ export function VerifyEmail() {
 
   if (done) {
     const bonus = bonusOnVerify && billing.signupBonus > 0 ? ` Your ${billing.signupBonus} free credits are in your account.` : "";
+    if (change) {
+      return (
+        <Shell title="Email changed" lede="Use the new address the next time you log in.">
+          <Link href={user ? "/account" : "/login"} className="btn btn-primary">
+            {user ? "Back to your account" : "Log in"}
+          </Link>
+        </Shell>
+      );
+    }
     return (
       <Shell title="Email confirmed" lede={`Thanks for confirming.${bonus}`}>
         <Link href={user ? "/studio" : "/login"} className="btn btn-primary">
@@ -204,7 +216,10 @@ export function VerifyEmail() {
   }
 
   return (
-    <Shell title="Confirm your email" lede="One tap and this address is confirmed.">
+    <Shell
+      title={change ? "Confirm your new email" : "Confirm your email"}
+      lede={change ? "One tap and your account moves to this address." : "One tap and this address is confirmed."}
+    >
       {error ? (
         <p className="notice notice-error mb-4" role="alert">
           {error} You can send a new link from your account page.
