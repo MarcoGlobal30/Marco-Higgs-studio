@@ -53,7 +53,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
                 ? `Confirm your email and get ${billing.signupBonus} free credits. No card needed.`
                 : `Start with ${billing.signupBonus} free credits. No card needed.`
               : "Pay per generation with credits. No subscription."
-            : "Welcome back. Pick up where you left off."}
+            : "Log in to open your studio and gallery."}
         </p>
         <form onSubmit={submit} className="flex flex-col gap-4" noValidate={false}>
           {signup ? (

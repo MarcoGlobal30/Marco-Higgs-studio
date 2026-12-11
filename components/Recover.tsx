@@ -195,7 +195,7 @@ export function VerifyEmail() {
   if (done) {
     const bonus = bonusOnVerify && billing.signupBonus > 0 ? ` Your ${billing.signupBonus} free credits are in your account.` : "";
     return (
-      <Shell title="Email confirmed" lede={`Thanks, that address is confirmed.${bonus}`}>
+      <Shell title="Email confirmed" lede={`Thanks for confirming.${bonus}`}>
         <Link href={user ? "/studio" : "/login"} className="btn btn-primary">
           {user ? "Open the studio" : "Log in"}
         </Link>
@@ -257,7 +257,7 @@ export function VerifyNotice({
   const why =
     bonusOnVerify && billing.signupBonus > 0
       ? `Confirm your email to get your ${billing.signupBonus} free credits.`
-      : "Confirm your email so you can reset your password if you ever lose it.";
+      : "Confirm your email so we know password reset links will reach you.";
 
   return (
     <div className={`notice ${className}`} role="status">

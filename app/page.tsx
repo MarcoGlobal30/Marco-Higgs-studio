@@ -5,6 +5,7 @@ import { priceFrom, tools } from "@/lib/catalog";
 import { billing, brand } from "@/lib/config";
 
 // Sample frames come from the demo art route until there is real work to show.
+// Owner: replace these with your own best work before launch.
 const samples = [
   { seed: "harbour", ar: "3:4" },
   { seed: "ridge", ar: "16:9" },
@@ -60,7 +61,7 @@ export default function Home() {
             </div>
           ))}
         </div>
-        <p className="hint mt-2">Sample frames. Replace these with your own best work.</p>
+        <p className="hint mt-2">Sample frames.</p>
       </section>
 
       <section className="wrap mt-20" aria-labelledby="tools-h">
@@ -100,7 +101,7 @@ export default function Home() {
           Credits
         </h2>
         <p className="lede mb-6">
-          Buy once, use whenever. New accounts start with {billing.signupBonus} free credits.
+          Buy once, use whenever. New accounts get {billing.signupBonus} free credits.
         </p>
         <PacksTable />
         <Link href="/pricing" className="btn mt-6">
