@@ -67,29 +67,53 @@ Cost: step 3.3 spends a small amount of fal.ai credit.
 | 4.4 | Replace the landing sample frames with real outputs from 3.3 | Claude | Landing shows real images |
 | 4.5 | Check every page in a browser at desktop and phone width | Claude | No broken layout; issues fixed |
 
-## Phase 5: Hosting
+## Phase 5: Hosting and domain
+
+### Recommendation
+
+- **Host: Vercel, Pro plan.** It is built by the makers of Next.js, so this app deploys without changes. Every push to `main` goes live automatically, and every other branch gets its own preview address. The free plan forbids commercial use, so a site that sells credits needs Pro, about $20 a month. Check the current price on vercel.com before paying.
+- **Address, step 1: `studio.marcoglobals.com`.** You already own `marcoglobals.com`, so this costs nothing and works the same day. It lets phases 5 to 7 finish before the product name is decided.
+- **Address, step 2: the brand domain.** Once the name is final (task 4.1), buy the matching `.com` (about $10 to $15 a year) and add it in Vercel. The subdomain then redirects to it. Two values change at that point: the site address setting on the host and the Stripe live webhook address.
+- **Database region:** create the Atlas cluster (task 1.4) in the same region as the Vercel functions, US East by default, so pages do not wait on a distant database.
+
+### Why not the alternatives
+
+- **Netlify, Render, Railway:** all work, but each needs extra setup for Next.js 16 features that Vercel supports from day one.
+- **Own server (DigitalOcean and similar):** cheapest per month, but you carry updates, https certificates and restarts yourself.
+
+### Tasks
 
 | # | Task | Who | Finished when |
 |---|------|-----|---------------|
-| 5.1 | Pick the host and the domain. Recommendation: Vercel | Owner | Both chosen |
-| 5.2 | Approve merging `screens` into `main` | Owner | Explicit yes |
-| 5.3 | Merge and push `main` | Claude | `main` contains the studio |
-| 5.4 | Create the host project and set environment values (test keys first) | Claude, Owner for sign-in | Site loads on the host's address |
-| 5.5 | Add the host's address to Atlas network access | Claude | Hosted site can sign a user up |
-| 5.6 | Point the domain at the host | Owner, Claude guides | Site loads on the domain over https |
+| 5.1 | Approve merging `screens` into `main` | Owner | Explicit yes |
+| 5.2 | Merge and push `main` | Claude | `main` contains the studio |
+| 5.3 | Create a Vercel account or team for Marco Global LLC and start the Pro plan | Owner | Team exists, billing active |
+| 5.4 | Connect the GitHub repository `MarcoGlobal30/Marco-Higgs-studio` to Vercel | Owner approves the GitHub prompt, Claude guides | Project appears in Vercel |
+| 5.5 | Run `! npx vercel login` so Claude can manage the project from this Mac | Owner | `vercel whoami` shows the account |
+| 5.6 | Set environment values on Vercel: database, auth secret, Stripe test keys, fal.ai, Resend, site address | Claude; Owner pastes any key Claude does not hold | All values listed in Vercel |
+| 5.7 | First deploy on the Vercel address | Claude | Site loads; sign-up works |
+| 5.8 | Allow the hosted site in Atlas network access | Claude | Hosted sign-up writes to Atlas |
+| 5.9 | Check generation on the host, including a video, against Vercel's time limit per request | Claude | Video finishes, or the limit is raised or the route adjusted |
+| 5.10 | Add `studio.marcoglobals.com` in Vercel | Claude | Vercel shows the DNS record to create |
+| 5.11 | Create that DNS record (one CNAME) at the company where `marcoglobals.com` is registered | Owner, Claude gives the exact values | Site loads on the subdomain over https |
+| 5.12 | Create a Stripe test webhook for the hosted address and run a test purchase there | Claude | Credits arrive on the hosted site |
+| 5.13 | Verify the Resend sending domain so emails come from the same domain as the site | Owner adds DNS records, Claude gives the values | Resend shows verified |
+| 5.14 | Later: buy the brand domain, add it in Vercel, redirect the subdomain, update site address and Stripe webhook | Owner buys, Claude does the rest | Site loads on the brand domain |
+
+Open point for 5.8: Vercel functions do not have a fixed address. The simple setting is to let Atlas accept connections from anywhere and rely on the database password. The stricter setting is Vercel's fixed-address add-on, which costs extra. Recommendation: start with the simple setting and a long random password.
 
 ## Phase 6: Stripe live mode
 
 | # | Task | Who | Finished when |
 |---|------|-----|---------------|
-| 6.1 | Decide: separate Stripe account for the studio, or stay on the shared one | Owner | Decision given |
-| 6.2 | If shared: confirm the MedSpaBookings webhook ignores payments it does not recognise | Owner or that product's developer | Confirmed |
+| 6.1 | Decided 2026-12-13: the studio stays on the shared Marco Global LLC account | Owner | Done |
+| 6.2 | Confirm the MedSpaBookings webhook ignores payments it does not recognise. If its code is on this Mac, Claude reads it and reports | Owner points to the code, Claude checks | Confirmed, or a fix agreed |
 | 6.3 | Copy the live secret key from the Stripe dashboard into the host's settings | Owner | Key set on the host |
 | 6.4 | Create the live webhook for the public address, checkout events only | Claude | Endpoint listed in Stripe; MedSpa endpoint unchanged |
 | 6.5 | Put the live webhook signing secret into the host's settings | Owner, Claude guides | Secret set |
 | 6.6 | Buy the smallest pack with a real card, then refund it | Owner pays, Claude verifies | Credits arrive; refund shows in Stripe |
 
-Risk: on the shared account every studio purchase is also sent to the MedSpaBookings webhook. Task 6.1 or 6.2 must be settled before 6.6.
+Risk: on the shared account every studio purchase is also sent to the MedSpaBookings webhook. Task 6.2 must be settled before 6.6.
 
 ## Phase 7: Before public launch
 
@@ -105,13 +129,14 @@ Risk: on the shared account every studio purchase is also sent to the MedSpaBook
 - Phases 1 and 2 can run today. They need three owner commands: 1.1, 1.2 and 2.1.
 - Phase 3 waits on two owner keys.
 - Phase 4 waits on the name.
-- Phases 5 and 6 wait on the host and domain choice.
+- Phase 5 waits on approval of the hosting recommendation and the merge. It does not wait on the product name.
+- Phase 6 waits on phase 5 and on task 6.2.
 - Phase 7 waits on everything before it.
 
 ## Decisions needed from the owner
 
-1. Approve this plan.
-2. Product name, company name, support email.
-3. Host and domain.
-4. Separate or shared Stripe account.
-5. Merge `screens` into `main`.
+1. Approve this plan, including Vercel Pro and `studio.marcoglobals.com` as the first address.
+2. Merge `screens` into `main`.
+3. Product name, company name, support email. These can come after hosting.
+
+Already decided: the studio uses the shared Stripe account.
