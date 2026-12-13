@@ -1,10 +1,12 @@
 # Launch plan
 
-Written 2026-12-13. Status: **waiting for owner approval. Nothing below has started.**
+Written 2026-12-13. Phases 1 and 2 approved by the owner the same day.
 
-This is the path from the current state to a public site that takes real payments.
-Each task names who does it and how we know it is finished.
-"Owner" tasks are ones Claude cannot do: sign-ins, secret keys, decisions and legal review.
+## Progress
+
+- **Phase 2, Stripe test mode: done 2026-12-13.** All of 2.1 to 2.6 passed on a throwaway local data folder: checkout created for each pack at $10, $25 and $50; a test buyer went from 10 to 410, 1,610 and 4,610 credits; a replayed event added nothing; forged and unsigned webhook calls were rejected. Payments were completed with Stripe's test trigger, not by typing a card into the checkout page. Repeat one purchase after phase 1.
+- **Phase 1, database: blocked at 1.3.** Tasks 1.1 and 1.2 are done and `.env.local` holds the sign-in secret, owner key and database name. Atlas refuses to create anything because the organization is delinquent (overdue invoice). The owner has to settle billing at cloud.mongodb.com first.
+- Hosting and domain (phase 5) are deferred to the end at the owner's request. The Vercel recommendation below is not approved.
 
 ## Where things stand
 
